@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Calculateur Gold XAU/USD</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html {
+  -webkit-text-size-adjust:100%;
+  font-size:16px;
+}
+
+body {
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  background:linear-gradient(135deg,#1e3c72 0%,#2a5298 50%,#7e22ce 100%);
+  min-height:100vh;
+  padding:20px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.container {
+  background:rgba(255,255,255,0.98);
+  border-radius:25px;
+  box-shadow:0 25px 70px rgba(0,0,0,0.4);
+  padding:40px;
+  max-width:950px;
+  width:100%;
+  backdrop-filter:blur(10px);
+}
+
+.header {
+  text-align:center;
+  margin-bottom:35px;
+}
+
+.emoji-title {
+  font-size:2.5em;
+  margin-bottom:10px;
+}
+
+h1 {
+  color:#1e293b;
+  font-size:2.2em;
+  margin-bottom:8px;
+  font-weight:800;
+}
+
+.subtitle {
+  color:#64748b;
+  font-size:1em;
+  font-weight:500;
+}
+
+.input-section {
+  background:#f8fafc;
+  border-radius:15px;
+  padding:25px;
+  margin-bottom:25px;
+}
+
+.section-title {
+  color:#334155;
+  font-size:1.1em;
+  font-weight:700;
+  margin-bottom:20px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.input-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+}
+
+.input-group {
+  display:flex;
+  flex-direction:column;
+}
+
+label {
+  color:#475569;
+  font-weight:600;
+  margin-bottom:8px;
+  font-size:0.9em;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+input,select {
+  padding:14px 16px;
+  border:2px solid #e2e8f0;
+  border-radius:10px;
+  font-size:1em;
+  font-weight:500;
+  transition:all 0.3s;
+  background:white;
+  width:100%;
+}
+
+input:focus,select:focus {
+  outline:none;
+  border-color:#7e22ce;
+  box-shadow:0 0 0 4px rgba(126,34,206,0.1);
+}
+
+select {
+  cursor:pointer;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23334155' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  padding-right:40px;
+}
+
+.button-group {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+  margin-bottom:30px;
+}
+
+button {
+  padding:16px 24px;
+  border:none;
+  border-radius:12px;
+  font-size:1em;
+  font-weight:700;
+  cursor:pointer;
+  transition:all 0.3s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+}
+
+.btn-calculate {
+  background:linear-gradient(135deg,#7e22ce 0%,#9333ea 100%);
+  color:white;
+  box-shadow:0 4px 15px rgba(126,34,206,0.3);
+}
+
+.btn-calculate:hover,.btn-calculate:active {
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(126,34,206,0.4);
+}
+
+.btn-reset {
+  background:#f1f5f9;
+  color:#334155;
+}
+
+.btn-reset:hover,.btn-reset:active {
+  background:#e2e8f0;
+  transform:translateY(-2px);
+}
+
+.btn-export {
+  background:linear-gradient(135deg,#10b981 0%,#059669 100%);
+  color:white;
+  box-shadow:0 4px 15px rgba(16,185,129,0.3);
+}
+
+.btn-export:hover,.btn-export:active {
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(16,185,129,0.4);
+}
+
+.results {
+  display:none;
+}
+
+.results.show {
+  display:block;
+  animation:fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from {opacity:0;transform:translateY(20px);}
+  to {opacity:1;transform:translateY(0);}
+}
+
+.result-card {
+  background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%);
+  border-radius:18px;
+  padding:28px;
+  margin-bottom:20px;
+  border:2px solid #e2e8f0;
+  box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+.result-header {
+  font-size:1.3em;
+  font-weight:800;
+  margin-bottom:18px;
+  color:#1e293b;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.result-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 0;
+  border-bottom:2px solid #f1f5f9;
+  gap:10px;
+}
+
+.result-item:last-child {
+  border-bottom:none;
+}
+
+.result-label {
+  color:#64748b;
+  font-weight:600;
+  font-size:0.95em;
+  flex:1;
+}
+
+.result-value {
+  font-weight:800;
+  font-size:1.15em;
+  text-align:right;
+  word-break:break-word;
+}
+
+.profit {color:#10b981;}
+.loss {color:#ef4444;}
+.neutral {color:#6366f1;}
+
+.big-result {
+  text-align:center;
+  font-size:2.5em;
+  font-weight:900;
+  margin:25px 0;
+  padding:25px;
+  border-radius:15px;
+  background:linear-gradient(135deg,#fafafa 0%,#ffffff 100%);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.info-box {
+  background:#eff6ff;
+  border-left:4px solid #3b82f6;
+  padding:15px 20px;
+  border-radius:8px;
+  margin-top:20px;
+  color:#1e40af;
+  font-size:0.9em;
+  line-height:1.6;
+}
+
+.info-box strong {
+  color:#1e3a8a;
+}
+
+/* Tablettes */
+@media (max-width:768px) {
+  .container {
+    padding:30px 20px;
+  }
+  
+  h1 {
+    font-size:1.8em;
+  }
+  
+  .emoji-title {
+    font-size:2em;
+  }
+  
+  .input-grid {
+    grid-template-columns:1fr;
+  }
+  
+  .big-result {
+    font-size:2em;
+  }
+}
+
+/* Smartphones */
+@media (max-width:480px) {
+  body {
+    padding:10px;
+  }
+  
+  .container {
+    padding:20px 15px;
+    border-radius:15px;
+  }
+  
+  h1 {
+    font-size:1.5em;
+  }
+  
+  .emoji-title {
+    font-size:1.8em;
+  }
+  
+  .subtitle {
+    font-size:0.9em;
+  }
+  
+  .input-section {
+    padding:20px 15px;
+  }
+  
+  .section-title {
+    font-size:1em;
+  }
+  
+  input,select {
+    padding:12px 14px;
+    font-size:16px;
+  }
+  
+  .button-group {
+    grid-template-columns:1fr;
+  }
+  
+  button {
+    padding:14px 20px;
+    font-size:0.95em;
+  }
+  
+  .result-card {
+    padding:20px 15px;
+  }
+  
+  .result-header {
+    font-size:1.1em;
+  }
+  
+  .result-item {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:5px;
+  }
+  
+  .result-value {
+    align-self:flex-end;
+    font-size:1.1em;
+  }
+  
+  .big-result {
+    font-size:1.8em;
+    padding:20px;
+  }
+  
+  .info-box {
+    font-size:0.85em;
+    padding:12px 15px;
+  }
+}
+
+/* Mode paysage mobile */
+@media (max-height:500px) and (orientation:landscape) {
+  body {
+    padding:10px;
+  }
+  
+  .container {
+    padding:15px;
+  }
+  
+  .header {
+    margin-bottom:15px;
+  }
+  
+  .emoji-title {
+    display:none;
+  }
+  
+  h1 {
+    font-size:1.3em;
+    margin-bottom:5px;
+  }
+  
+  .input-section {
+    padding:15px;
+    margin-bottom:15px;
+  }
+  
+  .button-group {
+    margin-bottom:15px;
+  }
+  
+  .result-card {
+    padding:15px;
+    margin-bottom:15px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="emoji-title">🏆📈</div>
+    <h1>Calculateur Trading Gold</h1>
+    <p class="subtitle">XAU/USD - Calculez vos gains et pertes avec précision</p>
+  </div>
+
+  <div class="input-section">
+    <div class="section-title">💼 Paramètres de Trading</div>
+    <div class="input-grid">
+      <div class="input-group">
+        <label>📊 Type de Position</label>
+        <select id="positionType">
+          <option value="buy">🟢 BUY (Achat)</option>
+          <option value="sell">🔴 SELL (Vente)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>💰 Capital (€)</label>
+        <input type="number" id="capital" placeholder="Ex: 500.00" step="0.01" inputmode="decimal">
+      </div>
+      <div class="input-group">
+        <label>📦 Taille de Lot</label>
+        <input type="number" id="lotSize" placeholder="Ex: 0.07" step="0.01" inputmode="decimal">
+      </div>
+      <div class="input-group">
+        <label>📍 Prix d'Entrée</label>
+        <input type="number" id="entry" placeholder="Ex: 3877.70" step="0.01" inputmode="decimal">
+      </div>
+      <div class="input-group">
+        <label>🎯 Take Profit (TP)</label>
+        <input type="number" id="tp" placeholder="Ex: 3878.17" step="0.01" inputmode="decimal">
+      </div>
+      <div class="input-group">
+        <label>🛑 Stop Loss (SL)</label>
+        <input type="number" id="sl" placeholder="Ex: 3867.50" step="0.01" inputmode="decimal">
+      </div>
+      <div class="input-group">
+        <label>💱 Taux EUR/USD</label>
+        <input type="number" id="usdToEur" placeholder="Ex: 0.85" step="0.0001" value="0.85" inputmode="decimal">
+      </div>
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button class="btn-calculate" onclick="calculate(); return false;">🧮 Calculer</button>
+    <button class="btn-reset" onclick="reset(); return false;">🔄 Réinitialiser</button>
+    <button class="btn-export" onclick="exportToExcel(); return false;">📥 Exporter Excel</button>
+  </div>
+
+  <div class="results" id="results">
+    <div class="result-card">
+      <div class="result-header">🎯 Scénario Take Profit</div>
+      <div class="result-item">
+        <span class="result-label">Différence en points</span>
+        <span class="result-value neutral" id="tpPoints">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Gain brut</span>
+        <span class="result-value profit" id="tpGainBrut">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Gain net estimé</span>
+        <span class="result-value profit" id="tpGainNet">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Pourcentage du capital</span>
+        <span class="result-value profit" id="tpPercent">-</span>
+      </div>
+      <div class="big-result profit" id="tpBig">-</div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-header">🛑 Scénario Stop Loss</div>
+      <div class="result-item">
+        <span class="result-label">Différence en points</span>
+        <span class="result-value neutral" id="slPoints">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Perte brute</span>
+        <span class="result-value loss" id="slLossBrut">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Perte nette estimée</span>
+        <span class="result-value loss" id="slLossNet">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Pourcentage du capital</span>
+        <span class="result-value loss" id="slPercent">-</span>
+      </div>
+      <div class="big-result loss" id="slBig">-</div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-header">📊 Analyse Risque/Rendement</div>
+      <div class="result-item">
+        <span class="result-label">Ratio R:R</span>
+        <span class="result-value neutral" id="rrRatio">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Valeur du contrat</span>
+        <span class="result-value neutral" id="contractValue">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Marge utilisée</span>
+        <span class="result-value neutral" id="margin">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Marge disponible</span>
+        <span class="result-value neutral" id="freeMargin">-</span>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>ℹ️ Information :</strong> Calcul basé sur la valeur réelle du contrat Gold (1 lot = 100 onces, levier fixe 1:100). Les profits/pertes sont calculés en USD puis convertis en EUR selon le taux de change saisi.
+    </div>
+  </div>
+</div>
+
+<script>
+window.calculate = function() {
+  const positionType = document.getElementById('positionType').value;
+  const capital = parseFloat(document.getElementById('capital').value);
+  const entry = parseFloat(document.getElementById('entry').value);
+  const tp = parseFloat(document.getElementById('tp').value);
+  const sl = parseFloat(document.getElementById('sl').value);
+  const lotSize = parseFloat(document.getElementById('lotSize').value);
+  const usdToEur = parseFloat(document.getElementById('usdToEur').value) || 0.85;
+  const leverage = 100;
+
+  if (!capital || !entry || !tp || !sl || !lotSize) {
+    alert('⚠️ Veuillez remplir tous les champs');
+    return false;
+  }
+
+  const valuePerPointUSD = lotSize * 100;
+  
+  let tpPoints, tpGainBrutUSD, slPoints, slLossBrutUSD;
+  
+  if (positionType === 'buy') {
+    tpPoints = tp - entry;
+    slPoints = entry - sl;
+    tpGainBrutUSD = tpPoints * valuePerPointUSD;
+    slLossBrutUSD = -Math.abs(slPoints * valuePerPointUSD);
+  } else {
+    tpPoints = entry - tp;
+    slPoints = sl - entry;
+    tpGainBrutUSD = tpPoints * valuePerPointUSD;
+    slLossBrutUSD = -Math.abs(slPoints * valuePerPointUSD);
+  }
+  
+  const tpGainNet = tpGainBrutUSD * usdToEur;
+  const tpPercent = (tpGainNet / capital) * 100;
+  
+  const slLossNet = slLossBrutUSD * usdToEur;
+  const slPercent = (slLossNet / capital) * 100;
+
+  const rrRatio = Math.abs(tpPoints / slPoints);
+  const contractValue = entry * lotSize * 100 * usdToEur;
+  const margin = contractValue / leverage;
+  const freeMargin = capital - margin;
+
+  document.getElementById('tpPoints').textContent = tpPoints.toFixed(2) + ' pts';
+  const tpSign = tpGainBrutUSD >= 0 ? '+' : '';
+  document.getElementById('tpGainBrut').textContent = tpSign + tpGainBrutUSD.toFixed(2) + ' USD ≈ ' + tpSign + tpGainNet.toFixed(2) + ' EUR';
+  document.getElementById('tpGainNet').textContent = tpSign + tpGainNet.toFixed(2) + ' €';
+  document.getElementById('tpPercent').textContent = tpSign + tpPercent.toFixed(2) + ' %';
+  document.getElementById('tpBig').textContent = tpSign + tpGainNet.toFixed(2) + ' €';
+  
+  const tpClass = tpGainNet >= 0 ? 'profit' : 'loss';
+  document.getElementById('tpGainNet').className = 'result-value ' + tpClass;
+  document.getElementById('tpPercent').className = 'result-value ' + tpClass;
+  document.getElementById('tpBig').className = 'big-result ' + tpClass;
+
+  document.getElementById('slPoints').textContent = Math.abs(slPoints).toFixed(2) + ' pts';
+  document.getElementById('slLossBrut').textContent = slLossBrutUSD.toFixed(2) + ' USD ≈ ' + slLossNet.toFixed(2) + ' EUR';
+  document.getElementById('slLossNet').textContent = slLossNet.toFixed(2) + ' €';
+  document.getElementById('slPercent').textContent = slPercent.toFixed(2) + ' %';
+  document.getElementById('slBig').textContent = slLossNet.toFixed(2) + ' €';
+  
+  document.getElementById('slLossBrut').className = 'result-value loss';
+  document.getElementById('slLossNet').className = 'result-value loss';
+  document.getElementById('slPercent').className = 'result-value loss';
+  document.getElementById('slBig').className = 'big-result loss';
+
+  document.getElementById('rrRatio').textContent = '1:' + rrRatio.toFixed(2);
+  document.getElementById('contractValue').textContent = contractValue.toFixed(2) + ' €';
+  document.getElementById('margin').textContent = margin.toFixed(2) + ' €';
+  document.getElementById('freeMargin').textContent = freeMargin.toFixed(2) + ' €';
+  
+  document.getElementById('results').classList.add('show');
+  
+  window.scrollTo({top: document.getElementById('results').offsetTop - 20, behavior: 'smooth'});
+  
+  return false;
+}
+
+window.reset = function() {
+  document.querySelectorAll('input').forEach(i => {
+    if (i.id !== 'usdToEur') {
+      i.value = '';
+    }
+  });
+  document.getElementById('positionType').value = 'buy';
+  document.getElementById('results').classList.remove('show');
+  return false;
+}
+
+window.exportToExcel = function() {
+  const results = document.getElementById('results');
+  if (!results.classList.contains('show')) {
+    alert('⚠️ Veuillez d\'abord calculer pour exporter');
+    return false;
+  }
+  
+  const positionType = document.getElementById('positionType').value.toUpperCase();
+  const capital = document.getElementById('capital').value;
+  const lotSize = document.getElementById('lotSize').value;
+  const entry = document.getElementById('entry').value;
+  const tp = document.getElementById('tp').value;
+  const sl = document.getElementById('sl').value;
+  const usdToEur = document.getElementById('usdToEur').value;
+  
+  const tpGain = document.getElementById('tpGainNet').textContent;
+  const tpPercent = document.getElementById('tpPercent').textContent;
+  const slLoss = document.getElementById('slLossNet').textContent;
+  const slPercent = document.getElementById('slPercent').textContent;
+  const rrRatio = document.getElementById('rrRatio').textContent;
+  
+  const data = [
+    ['CALCULATEUR TRADING GOLD XAU/USD'],
+    ['Date', new Date().toLocaleDateString('fr-FR')],
+    [''],
+    ['PARAMÈTRES'],
+    ['Type de position', positionType],
+    ['Capital (EUR)', capital],
+    ['Taille de lot', lotSize],
+    ['Prix d\'entrée', entry],
+    ['Take Profit', tp],
+    ['Stop Loss', sl],
+    ['Taux EUR/USD', usdToEur],
+    [''],
+    ['RÉSULTATS'],
+    ['Scénario Take Profit', tpGain, tpPercent],
+    ['Scénario Stop Loss', slLoss, slPercent],
+    ['Ratio Risk:Reward', rrRatio],
+  ];
+  
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Calcul Gold');
+  
+  const fileName = 'Gold_Calculator_' + new Date().toISOString().split('T')[0] + '.xlsx';
+  XLSX.writeFile(wb, fileName);
+  
+  return false;
+}
+</script>
+</body>
+</html>
